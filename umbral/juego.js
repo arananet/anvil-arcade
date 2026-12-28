@@ -120,18 +120,18 @@ function move(dt){
  }
  for(let f of plumes)if(!f.got&&abs(p.x-f.x)<32&&p.y<=f.y+53&&p.y>=f.y-182){
   cue('papel',.175,1+count*.045);f.got=true;f.when=elapsed;burst(f.x,f.y,22,true);count++;$('score').textContent=count+' / 5';
-  if(count===5)say('Las cinco grullas. Hana está en el santuario.',4)
+  if(count===5)say(tr('Las cinco grullas. Hana está en el santuario.'),4)
  }
- if(hint===0&&p.x>369){hint++;say(touch?'Pulsa el botón de salto para cruzar.':'Pulsa espacio para saltar.',3.5)}
- if(hint===1&&p.x>1450){hint++;say(katanaHint()+' para cortar las zarzas o salta por encima.',4.3)}
- if(hint===2&&p.x>2370){hint++;say(touch?'Vuelve a tocar en el aire para saltar más alto.':'Pulsa espacio de nuevo en el aire para saltar más alto.',5.2)}
- if(hint===3&&p.x>3610&&!fight){hint++;say('Espera a que se acerque la rama.')}
+ if(hint===0&&p.x>369){hint++;say(touch?tr('Pulsa el botón de salto para cruzar.'):tr('Pulsa espacio para saltar.'),3.5)}
+ if(hint===1&&p.x>1450){hint++;say(katanaHint()+tr(' para cortar las zarzas o salta por encima.'),4.3)}
+ if(hint===2&&p.x>2370){hint++;say(touch?tr('Vuelve a tocar en el aire para saltar más alto.'):tr('Pulsa espacio de nuevo en el aire para saltar más alto.'),5.2)}
+ if(hint===3&&p.x>3610&&!fight){hint++;say(tr('Espera a que se acerque la rama.'))}
  if(!fight&&p.x>=goal-179&&p.floor===ledges.length-1){
   if(count===5){
    startDuel()
   }else{
    const missing=plumes.find(f=>!f.got);checkpoint=missing.index;spawn();
-   say('Hana dejó otra grulla aquí. Recógela para abrir el santuario.',4.5)
+   say(tr('Hana dejó otra grulla aquí. Recógela para abrir el santuario.'),4.5)
   }
  }
  if(fight)duel(dt);
@@ -346,23 +346,23 @@ function updateUI(){
  document.body.dataset.mode=mode;$('story').hidden=mode!=='story';
  $('home').hidden=!menu;$('pause').hidden=!play;$('meter').hidden=!play;
  combatHUD();
- $('shadowLabel').textContent='Sombras';if(lake.active)lakeHUD();
+ $('shadowLabel').textContent=tr('Sombras');if(lake.active)lakeHUD();
  $('pad').hidden=!play||!touch;$('caption').hidden=!play;
  $('modal').hidden=!(intro||mode==='pause'||won);
  $('tools').hidden=!(menu||play||mode==='story');
  if(!$('modal').hidden){
-  $('heading').textContent=won?'De vuelta a casa':intro?'Cómo jugar':'Pausa';
-  $('description').textContent=won?'Hana abrazó a su madre y le puso una última grulla en la mano. «Esta es para que encontremos el camino de vuelta».':fight&&mode==='pause'?'Esquiva o corta las sombras. Bloquea al ver el destello de Kuro y vuelve a atacar cuando baje la guardia.':'Sigue el rastro de las cinco grullas y rescata a Hana. Si caes, volverás a la última plataforma firme.' ;
-  $('retry').hidden=!won;$('list').hidden=won;$('swordKey').textContent=touch?'Espada':'X / J';
-  $('key').textContent=touch?'⌃':'Espacio';$('twice').textContent=touch?'⌃ × 2':'Espacio × 2';
-  $('ok').textContent=won?'Jugar de nuevo':intro?'Jugar':'Continuar';
-  if(won&&!lake.active){$('heading').textContent='La última grulla';$('ok').textContent='El regreso'}
+  $('heading').textContent=won?tr('De vuelta a casa'):intro?tr('Cómo jugar'):tr('Pausa');
+  $('description').textContent=won?tr('Hana abrazó a su madre y le puso una última grulla en la mano. «Esta es para que encontremos el camino de vuelta».'):fight&&mode==='pause'?tr('Esquiva o corta las sombras. Bloquea al ver el destello de Kuro y vuelve a atacar cuando baje la guardia.'):tr('Sigue el rastro de las cinco grullas y rescata a Hana. Si caes, volverás a la última plataforma firme.') ;
+  $('retry').hidden=!won;$('list').hidden=won;$('swordKey').textContent=touch?tr('Espada'):'X / J';
+  $('key').textContent=touch?'⌃':tr('Espacio');$('twice').textContent=touch?'⌃ × 2':tr('Espacio × 2');
+  $('ok').textContent=won?tr('Jugar de nuevo'):intro?tr('Jugar'):tr('Continuar');
+  if(won&&!lake.active){$('heading').textContent=tr('La última grulla');$('ok').textContent=tr('El regreso')}
   if(lake.active){
-   $('heading').textContent=won?'En casa':'El regreso';
-   $('description').textContent=won?'Las tres luces quedaron encendidas junto al lago. A la mañana siguiente, Ren encontró dos grullas en la ventana. Una tenía un ala más corta que la otra.':'Acompaña a Hana hasta el torii. Enciende cada farol con la katana para desplegar un puente de papel. Usa el doble salto entre muelles.';
-   $('ok').textContent=won?'Jugar de nuevo':'Continuar';
-   $('retry').hidden=!won;$('retry').textContent='Repetir el regreso'
-  }else $('retry').textContent='Repetir duelo';
+   $('heading').textContent=won?tr('En casa'):tr('El regreso');
+   $('description').textContent=won?tr('Las tres luces quedaron encendidas junto al lago. A la mañana siguiente, Ren encontró dos grullas en la ventana. Una tenía un ala más corta que la otra.'):tr('Acompaña a Hana hasta el torii. Enciende cada farol con la katana para desplegar un puente de papel. Usa el doble salto entre muelles.');
+   $('ok').textContent=won?tr('Jugar de nuevo'):tr('Continuar');
+   $('retry').hidden=!won;$('retry').textContent=tr('Repetir el regreso')
+  }else $('retry').textContent=tr('Repetir duelo');
   $('ok').focus({preventScroll:true})
  }
  if(document.activeElement&&$('modal').hidden)document.activeElement.blur();
@@ -373,7 +373,7 @@ function begin(){
  dissolve(.85);mode='play';resetDuel();checkpoint=elapsed=hint=count=finishedAt=0;
  for(let f of plumes)f.got=false;
  $('craneIcon').style.display='';$('shadowLabel').hidden=true;$('score').textContent='0 / 5';bursts=[];spawn();updateUI();ambience();
- say(touch?'Recoge las cinco grullas y rescata a Hana.':'Muévete con ← y → y sigue las grullas de Hana.',5.8)
+ say(touch?tr('Recoge las cinco grullas y rescata a Hana.'):tr('Muévete con ← y → y sigue las grullas de Hana.'),5.8)
 }
 function pause(){
  if(mode==='play'){mode='pause';updateUI();ambience()}
@@ -392,7 +392,7 @@ $('retry').onclick=()=>{
 $('ok').onclick=()=>mode==='pause'?pause():mode==='win'?(lake.active?begin():returnTrip()):tell(0);
 $('sound').onclick=()=>{
  muted=!muted;$('sound').classList.toggle('off',muted);
- $('sound').setAttribute('aria-label',$('sound').title=muted?'Activar sonido':'Silenciar');
+ $('sound').setAttribute('aria-label',$('sound').title=muted?tr('Activar sonido'):tr('Silenciar'));
  ambience();$('sound').blur()
 };
 if(!document.fullscreenEnabled)$('full').hidden=true;
@@ -404,7 +404,7 @@ $('full').onclick=async()=>{
 document.addEventListener('fullscreenchange',()=>{
  let full=!!document.fullscreenElement;
  $('full').classList.toggle('on',full);
- $('full').setAttribute('aria-label',$('full').title=full?'Salir de pantalla completa':'Pantalla completa')
+ $('full').setAttribute('aria-label',$('full').title=full?tr('Salir de pantalla completa'):tr('Pantalla completa'))
 });
 const map={KeyX:'attack',KeyJ:'attack',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump'};
 window.addEventListener('keydown',e=>{

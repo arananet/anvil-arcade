@@ -5,7 +5,7 @@ let fight=false,round=0,beat=0,wave=null,retreat=0,stage='trail';
 let swing=1,queued=0,slice=0,spent=false,parried=false;
 let foe=0,state='guard',clock=0,lives=3,guard=3,from=0,target=0,duelZoom=0;
 let freeze=0,shock=0,glint=0,slow=0,streaks=[],splinters=[],gusts=[],cut=new Set();
-const katanaHint=()=>touch?'Pulsa la espada':'Pulsa X';
+const katanaHint=()=>touch?tr('Pulsa la espada'):tr('Pulsa X');
 function combatHUD(){
  const show=mode==='play',swords=stage==='swords';
  $('duel').hidden=!show||!swords;$('meter').hidden=!show||swords;
@@ -24,14 +24,14 @@ function resetDuel(){
 }
 function startDuel(){
  fight=true;stage='shadows';round=beat=0;foe=goal+14;clearInput();combatHUD();
- say('Esquiva las sombras o córtalas con la katana.',3.6)
+ say(tr('Esquiva las sombras o córtalas con la katana.'),3.6)
 }
 function beginBlades(retry=false){
  stage='swords';guard=lives=3;foe=goal+14;
  state='guard';clock=0;retreat=0;wave=null;parried=false;
  if(retry){Object.assign(hero,{x:goal-174,y:540,vx:0,vy:0,floor:ledges.length-1,face:1});swing=1;clearInput()}
  combatHUD();
- say((retry?'Otro intento. ':'')+katanaHint()+' al ver el destello. Vuelve a atacar para golpear.',3.8)
+ say((retry?tr('Otro intento. '):'')+katanaHint()+tr(' al ver el destello. Vuelve a atacar para golpear.'),3.8)
 }
 function spark(x,y,power=1){
  if(!lessMotion){shock=.18*power;freeze=.065*power;slow=.22*power}
@@ -75,12 +75,12 @@ function shadows(dt){
   spent=true;spark(wave.x,524,.8);burst(wave.x,524,16)
  }else if(abs(distance)<16&&hero.y>513){
   burst(hero.x,hero.y-10,18);retreat=.44;beat=0;wave=null;
-  say('Salta o corta la sombra antes de que te toque.',2.3);return
+  say(tr('Salta o corta la sombra antes de que te toque.'),2.3);return
  }
  if(deflect||distance< -26){
   wave=null;beat=0;round++;combatHUD();burst(goal+14,502,11,true);
   if(round===3)beginBlades();
-  else say(round===1?'Dos sombras más.':'Una última sombra.',1.26)
+  else say(round===1?tr('Dos sombras más.'):tr('Una última sombra.'),1.26)
  }
 }
 function stance(name){state=name;clock=0}
@@ -88,14 +88,14 @@ function openGuard(blocked){
  stance('open');parried=blocked;
  if(blocked){
   spark((hero.x+foe)/2,510,1.15);spent=true;glint=0;
-  say('¡Ahora! Contraataca con la katana.',1.25)
- }else say('¡Ataca antes de que se recupere!',1.16)
+  say(tr('¡Ahora! Contraataca con la katana.'),1.25)
+ }else say(tr('¡Ataca antes de que se recupere!'),1.16)
 }
 function damage(){
  lives--;combatHUD();retreat=.68;shock=lessMotion?0:.22;
  hero.vx=-200;burst(hero.x,505,19);cue('filo',.38,.63);
- if(lives===0){stance('reset');say('Recupera el aliento, Ren.',1.32)}
- else{from=foe;stance('back');say('Espera el destello para bloquear.',1.8)}
+ if(lives===0){stance('reset');say(tr('Recupera el aliento, Ren.'),1.32)}
+ else{from=foe;stance('back');say(tr('Espera el destello para bloquear.'),1.8)}
 }
 function victory(){
  mode='ending';finishedAt=elapsed;hero.face=1;hero.vx=hero.vy=0;
@@ -110,7 +110,7 @@ function duel(dt){
  const a=guard===3?1.08:guard===2?.88:.76;
  if(state==='reset'){if(clock>1.38)beginBlades(true);return}
  if(state==='guard'){
-  if(clock>2.38){say('Observa el filo de Kuro.',1.3);stance('windup')}
+  if(clock>2.38){say(tr('Observa el filo de Kuro.'),1.3);stance('windup')}
  }else if(state==='windup'){
   if(clock>=a-.29&&clock-dt<a-.29){
    glint=.32;cue('filo',.14,1.4)
@@ -135,9 +135,9 @@ function duel(dt){
   if(striking()&&gap<87&&p.y>=469){
    spent=true;guard--;combatHUD();spark(foe-14,506,guard===0?1.43:1);burst(foe,508,11,true);
    if(guard===0){victory();return}
-   from=foe;stance('back');say(guard===1?'Kuro prepara su último ataque.':'Kuro retrocede.',1.02)
+   from=foe;stance('back');say(guard===1?tr('Kuro prepara su último ataque.'):tr('Kuro retrocede.'),1.02)
   }else if(clock>(parried?1.56:1.22)){
-   from=foe;stance('back');say('Acércate y golpea cuando baje la guardia.',1.6)
+   from=foe;stance('back');say(tr('Acércate y golpea cuando baje la guardia.'),1.6)
   }
  }else if(state==='back'){
   foe=from+(goal+14-from)*smooth(clock/.58);

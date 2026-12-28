@@ -6,7 +6,7 @@ function illustration(){
  else if(living)living=false;
  else sumi=living=true;
  $('switch').dataset.style=sumi?'sumi':living?'wash':'classic';
- $('variant').textContent=sumi?'Tinta 2.5D':living?'Tinta viva':'Original';
+ $('variant').textContent=sumi?tr('Tinta 2.5D'):living?tr('Tinta viva'):'Original';
  $('switch').setAttribute('aria-pressed',String(living));$('switch').blur()
 }
 $('switch').onclick=illustration;

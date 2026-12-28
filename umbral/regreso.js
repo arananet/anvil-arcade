@@ -9,7 +9,7 @@ const lake = {
 };
 function lakeHUD(){
  $('craneIcon').style.display='none';
- $('shadowLabel').hidden=false;$('shadowLabel').textContent='Faroles';
+ $('shadowLabel').hidden=false;$('shadowLabel').textContent=tr('Faroles');
  $('score').textContent=lake.lights+' / 3'
 }
 function returnTrip(){
@@ -17,7 +17,7 @@ function returnTrip(){
  Object.assign(lake,{active:true,lights:0,age:0,crossing:0,near:false,arrival:0,litAt:[]});
  mode='play';elapsed=fall=landing=look=0;bursts=[];resetBank();
  updateUI();ambience();
- say('El regreso   ·   Enciende tres faroles para guiar a Hana.',4)
+ say(tr('El regreso   ·   Enciende tres faroles para guiar a Hana.'),4)
 }
 function resetBank(){
  const i=lake.lamps[max(0,lake.lights-1)],p=lake.islands[i];
@@ -63,23 +63,23 @@ function riverStep(dt){
   if(f>0&&f<bridge(k))land(20+k,a[2]+(b[2]-a[2])*f-17*sin(PI*f))
  }
  if(p.y>553){
-  fall=.54;cue('papel',.12,.58);say('La grulla recuerda el camino.',1.5);return
+  fall=.54;cue('papel',.12,.58);say(tr('La grulla recuerda el camino.'),1.5);return
  }
  if(lake.lights<3){
   const i=lake.lamps[lake.lights],a=lake.islands[i],d=abs(p.x-a[1]+58);
   const near=d<78&&abs(p.y-a[2])<64;
-  if(near&&!lake.near)say(katanaHint()+' para encender el farol.',5);
+  if(near&&!lake.near)say(katanaHint()+tr(' para encender el farol.'),5);
   lake.near=near;
   if(near&&swing<.28){
    lake.litAt.push(elapsed);lake.lights++;lake.near=false;lakeHUD();cue('papel',.3,1.15);
-   say(['«Ya veo la otra orilla, mamá».','Hana abre las alas de su grulla.','Las luces de casa. Solo falta cruzar.'][lake.lights-1],3.3)
+   say([tr('«Ya veo la otra orilla, mamá».'),tr('Hana abre las alas de su grulla.'),tr('Las luces de casa. Solo falta cruzar.')][lake.lights-1],3.3)
   }
  }
  lake.trail.push([elapsed,p.x,p.y]);
  while(lake.trail.length>1&&lake.trail[1][0]<elapsed-.25)lake.trail.shift();
  if(lake.lights===3&&p.x>3580&&p.floor===9){
   lake.arrival=.001;p.vx=0;clearInput();$('pad').hidden=true;cue('papel',.22,.9);
-  say('«Esta vez, mamá, yo te llevo a casa».',3)
+  say(tr('«Esta vez, mamá, yo te llevo a casa».'),3)
  }
  view+=(p.x-view)*min(1,dt*9)
 }

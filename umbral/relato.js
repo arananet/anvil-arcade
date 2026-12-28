@@ -1,8 +1,8 @@
 'use strict';
 const pages=[
- ['La promesa','Ren, la samurái más respetada del monte Hiei, enseñaba a su hija Hana a plegar grullas. «Mamá, si me pierdo, te dejaré un camino de alas».'],
- ['El rapto','Una noche, el ninja Kuro entró en la aldea y se llevó a Hana al santuario del bosque. Hana llevaba cinco grullas escondidas en la manga del kimono.'],
- ['El rastro','Al amanecer, Ren encontró una grulla en el sendero. Tenía un ala más corta que la otra, como todas las que hacía Hana.']
+ [tr('La promesa'),tr('Ren, la samurái más respetada del monte Hiei, enseñaba a su hija Hana a plegar grullas. «Mamá, si me pierdo, te dejaré un camino de alas».')],
+ [tr('El rapto'),tr('Una noche, el ninja Kuro entró en la aldea y se llevó a Hana al santuario del bosque. Hana llevaba cinco grullas escondidas en la manga del kimono.')],
+ [tr('El rastro'),tr('Al amanecer, Ren encontró una grulla en el sendero. Tenía un ala más corta que la otra, como todas las que hacía Hana.')]
 ];
 const smooth=x=>clamp(x)**2*(3-2*clamp(x));
 let page=0,prevFrame=null,blendTime=0,blendDuration=.68,plate=null;
@@ -146,7 +146,7 @@ function drawStory(){
 function tell(i){
  dissolve(.54);page=i;plate=null;mode='story';updateUI();ambience();
  $('storyTitle').textContent=pages[i][0];$('storyText').textContent=pages[i][1];
- $('next').textContent=i===2?'Buscar a Hana':'Continuar';
+ $('next').textContent=i===2?tr('Buscar a Hana'):tr('Continuar');
  $('skip').hidden=i===2;
  $('chapters').children[page].setAttribute('aria-current','step');
  [...$('chapters').children].forEach((v,j)=>{if(j!==i)v.removeAttribute('aria-current')});
