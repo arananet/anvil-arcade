@@ -45,14 +45,14 @@ function breeze(x,y,high){
  gusts.push({x,y,age:0,scale:high?1.28:1});
  cue('salto',high?.167:.135,(high?1.11:.92)+r()*.067)
 }
-function weapon(dt){
+function weapon(dt,lanterns=false){
  swing+=dt;
  if(queued>0&&swing>.38&&state!=='reset'){
   slice=swing<.85?1-slice:0;swing=queued=0;spent=false;
   cue('filo',.33,slice?1.1:.92)
  }
  queued=max(0,queued-dt);
- if(!striking()||fight)return;
+ if(lanterns||!striking()||fight)return;
  for(let [x,w,y] of thorns){
   let d=hero.face>0?x-hero.x:hero.x-x-w;
   if(cut.has(x)||d< -w||d>65||hero.y<y-44||hero.y>y+14)continue;

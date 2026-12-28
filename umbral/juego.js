@@ -97,14 +97,7 @@ function move(dt){
  }
  if(fight)p.face=1;else if(dir)p.face=dir;
  weapon(dt);
- p.vx+=clamp(dir*228-p.vx,-dt*1670,dt*1670);
- if(p.floor>=0){grace=.108;p.jumps=0}
- else if((grace-=dt)<0&&p.jumps===0)p.jumps=1;
- if(buffer>0&&p.jumps<2){
-  p.vy=p.jumps===0?-518:-488;p.jumps++;p.floor=-1;grace=0;buffer=0;
-  breeze(p.x,p.y,p.jumps===2);burst(p.x,p.y,p.jumps===1?5:10,p.jumps===2)
- }
- buffer=max(0,buffer-dt);
+ stride(p,dir,dt);
  p.x=clamp(p.x+p.vx*dt,fight?goal-269:-100,stage==='swords'?min(goal-16,foe-30):goal-178);p.step+=abs(p.vx)*dt*.057;
  let old=p.y;p.vy+=1270*dt;p.y+=p.vy*dt;p.floor=-1;
  if(p.vy>=0)for(let l of ledges){
@@ -259,6 +252,22 @@ function woods(width,cam,q){
   c.globalAlpha=q*(.4+.58*s);looseLeaf(c,(xx%width+width)%width,y,s*.94,t*.79+a,y>345?ink:'#fff')
  }c.globalAlpha=1
 }
+function forestScene(cam,width,bottom,zoom){
+ c.save();c.scale(zoom,1);
+ if(living)inkWorld(width,cam,bottom+32);else woods(width,cam,1);
+ c.restore();if(sumi)forestLight(false,cam);
+ c.save();c.scale(zoom,1);weather(width,cam);c.restore();
+ c.save();c.translate(0,bottom-540*zoom);c.scale(zoom,zoom);c.translate(-cam,0);
+}
+function forestEffects(dt,cam,bottom,zoom){
+ for(let b of bursts){
+  if(mode!=='pause'){b.x+=dt*b.vx;b.y+=dt*b.vy;b.vy+=dt*147;b.life-=dt}
+  c.globalAlpha=clamp(b.life*2);looseLeaf(c,b.x,b.y,b.life*.76,b.a+4*t,b.color)
+ }bursts=bursts.filter(b=>b.life>0);c.globalAlpha=1;
+ windAndSparks(dt);c.restore();
+ if(living)pool(bottom+22,(landingX-cam)*zoom);
+ if(sumi)rushes(cam,zoom)
+}
 function game(dt){
  let embrace=0;
  if(mode==='play'&&(!prevFrame||performance.now()-blendTime>blendDuration*600)){
@@ -276,11 +285,7 @@ function game(dt){
  if(!lessMotion&&shock>0){
   c.translate(shock*13*sin(t*191),shock*11*cos(t*159))
  }
- c.save();c.scale(zoom,1);
- if(living)inkWorld(width,cam,bottom+32);else woods(width,cam,1);
- c.restore();if(sumi)forestLight(false,cam);
- c.save();c.scale(zoom,1);weather(width,cam);c.restore();
- c.save();c.translate(0,bottom-540*zoom);c.scale(zoom,zoom);c.translate(-cam,0);
+ forestScene(cam,width,bottom,zoom);
  if(cam+width>goal-240)shrine();
  for(let l of ledges)if(l.x+l.w>cam-55&&l.x<cam+width+55){if(sumi)deck(l,cam,width,bottom,zoom);ground(l)}
  if(cam+width>goal-240)sanctuaryActors();
@@ -301,13 +306,7 @@ function game(dt){
    bird(c,f.x+age*145,f.y-10-110*age+sin(age*6)*9,.87,-.3,sin(age*13),'#fff');c.globalAlpha=1
   }
  }
- for(let b of bursts){
-  if(mode!=='pause'){b.x+=dt*b.vx;b.y+=dt*b.vy;b.vy+=dt*147;b.life-=dt}
-  c.globalAlpha=clamp(b.life*2);looseLeaf(c,b.x,b.y,b.life*.76,b.a+4*t,b.color)
- }bursts=bursts.filter(b=>b.life>0);c.globalAlpha=1;
- windAndSparks(dt);c.restore();
- if(living)pool(bottom+22,(landingX-cam)*zoom);
- if(sumi)rushes(cam,zoom)
+ forestEffects(dt,cam,bottom,zoom);
  if(mode==='ending'){
   const a=elapsed-finishedAt;
   const bar=H*.055*smooth(a/.43)*(1-smooth((a-4.85)/.78));
@@ -342,11 +341,12 @@ function clearInput(){
 }
 function updateUI(){
  clearInput();
+ $('lightLamp').hidden=true;
  let play=mode==='play',menu=mode==='home',intro=mode==='help',won=mode==='win';
  document.body.dataset.mode=mode;$('story').hidden=mode!=='story';
  $('home').hidden=!menu;$('pause').hidden=!play;$('meter').hidden=!play;
  combatHUD();
- $('shadowLabel').textContent=tr('Sombras');if(lake.active)lakeHUD();
+ $('shadowLabel').textContent=tr('Sombras');if(lake.active){lakeHUD();$('lightLamp').hidden=!play||!lake.near}
  $('pad').hidden=!play||!touch;$('caption').hidden=!play;
  $('modal').hidden=!(intro||mode==='pause'||won);
  $('tools').hidden=!(menu||play||mode==='story');
@@ -442,3 +442,14 @@ for(let button of $('pad').children){
 window.addEventListener('blur',()=>{if(mode==='play')pause();clearInput()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause();if(mode!=='home')ambience();else if(document.hidden)wind.pause()});
 window.addEventListener('contextmenu',e=>e.preventDefault());
+
+function stride(p,dir,dt){
+ p.vx+=clamp(dir*228-p.vx,-dt*1670,dt*1670);
+ if(p.floor>=0){grace=.108;p.jumps=0}
+ else if((grace-=dt)<0&&p.jumps===0)p.jumps=1;
+ if(buffer>0&&p.jumps<2){
+  p.vy=p.jumps===0?-518:-488;p.jumps++;p.floor=-1;grace=0;buffer=0;
+  breeze(p.x,p.y,p.jumps===2);burst(p.x,p.y,p.jumps===1?5:10,p.jumps===2)
+ }
+ buffer=max(0,buffer-dt);
+}

@@ -6,10 +6,10 @@ Dos juegos de Edu Arana para navegador, con teclado o controles táctiles.
 
 ## [Jugar a Umbral · Tinta viva](https://arananet.github.io/anvil-arcade/umbral/)
 
-Acompaña a Ren por el bosque de bambú para rescatar a Hana. Tras el duelo puedes continuar con **El regreso** o elegirlo directamente en el menú. Usa el doble salto para cruzar las islas y pulsa **X** junto a cada farol para desplegar los puentes.
+Acompaña a Ren por el bosque de bambú para rescatar a Hana. Tras el duelo puedes continuar con **El regreso** o elegirlo directamente en el menú. Usa el doble salto para cruzar las islas y pulsa **X** o toca **Encender farol** junto a cada farol para desplegar los puentes.
 
 [![Ren cruza el bosque de bambú](screenshots/umbral-bosque.jpg)](https://arananet.github.io/anvil-arcade/umbral/)
-![El regreso · Primer farol encendido bajo la luna](screenshots/umbral-lago.jpg)
+![El regreso · Primer farol encendido junto al santuario](screenshots/umbral-lago.jpg)
 
 ## [Jugar a Vértice · Black Rain](https://arananet.github.io/anvil-arcade/vertice/)
 

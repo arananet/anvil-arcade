@@ -92,6 +92,7 @@ body.economy #veil{display:none}
 #home #start{margin-bottom:1vh}
 @media(max-height:530px){#home .plain{min-height:33px}#home{top:40%}}
 @media(max-width:480px){#home .sprig{margin-bottom:2vh}}
+#lightLamp{position:absolute;top:23%;left:50%;transform:translateX(-50%);padding:10px 22px;border:1px solid #f4e9c2;background:#162422ed;color:#fff6dc;font-size:20px;white-space:nowrap;border-radius:3px}
 </style></head><body>
 <canvas id="scene" aria-label="Ren, una samurái con capa y katana al borde del bosque"></canvas>
 <section id="home">
@@ -120,6 +121,7 @@ body.economy #veil{display:none}
 <svg viewBox="0 0 28 28"><path d="M4 3L20 19L19 20Q9 12 4 3M16 22L22 16M20 20L25 25M24 3L8 19L9 20Q19 12 24 3M12 22L6 16M8 20L3 25"/></svg>
 <div class="fighter"><span>Kuro</span><div id="kuroHP" role="meter" aria-label="Resistencia de Kuro" aria-valuemin="0" aria-valuemax="3"><i></i><i></i><i></i></div></div>
 </section>
+<button id="lightLamp" hidden></button>
 <div id="caption" role="status"></div>
 <div id="pad" hidden>
 <button id="left" aria-label="Izquierda"><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19"/></svg></button>

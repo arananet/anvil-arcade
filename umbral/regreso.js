@@ -1,11 +1,11 @@
 'use strict';
 // The return trip has its own geometry. Never mutate the forest or its checkpoints.
 const lake = {
- active:false, lights:0, age:0, crossing:0, near:false, arrival:0, trail:[],
+ active:false, lights:0,  near:false, arrival:0, trail:[],
  islands:[[-320,410,482],[690,864,480],[986,1124,414],[1250,1480,366],
- [1780,1940,420],[2080,2190,350,32],[2330,2470,412],[2590,2820,340],
- [3120,3260,408],[3400,3970,482]],
- lamps:[0,3,7], litAt:[], sky:null
+ [1780,1940,420],[2050,2260,350,22],[2340,2560,412],[2650,2880,340],
+ [3180,3310,408],[3400,3970,482]],
+ lamps:[0,3,7], litAt:[]
 };
 function lakeHUD(){
  $('craneIcon').style.display='none';
@@ -14,20 +14,21 @@ function lakeHUD(){
 }
 function returnTrip(){
  dissolve(.65);clearInput();resetDuel();
- Object.assign(lake,{active:true,lights:0,age:0,crossing:0,near:false,arrival:0,litAt:[]});
+ Object.assign(lake,{active:true,lights:0,bank:0,near:false,arrival:0,litAt:[]});
  mode='play';elapsed=fall=landing=look=0;bursts=[];resetBank();
  updateUI();ambience();
  say(tr('El regreso   ·   Enciende tres faroles para guiar a Hana.'),4)
 }
 function resetBank(){
- const i=lake.lamps[max(0,lake.lights-1)],p=lake.islands[i];
- Object.assign(hero,{x:lake.lights?p[1]-100:50,y:p[2],vy:0,vx:0,face:1,jumps:0,floor:i,step:0});
+ const i=lake.bank,p=lake.islands[i];
+ Object.assign(hero,{x:i?(p[0]+p[1])*0.5:50,y:p[2],vy:0,vx:0,face:1,jumps:0,floor:i,step:0});
  lake.trail=[];view=hero.x;grace=.1;buffer=fall=0;lake.near=false
 }
 function bankY(i){const p=lake.islands[i];return p[2]+(p[3]||0)*sin(elapsed*1.6)}
 function bridge(k){return clamp((elapsed-lake.litAt[k])/.7,0,1)}
 function riverStep(dt){
- elapsed+=dt;
+ const oldBank=hero.floor>=0&&hero.floor<lake.islands.length?bankY(hero.floor):null;
+ elapsed+=dt;landing=max(0,landing-dt);
  const p=hero;
  if(lake.arrival){
   lake.arrival+=dt;
@@ -35,25 +36,19 @@ function riverStep(dt){
   return
  }
  if(fall>0){fall-=dt;if(fall<=0)resetBank();return}
+ if(oldBank!==null)p.y+=bankY(p.floor)-oldBank;
  const before=p.floor,dir=Number(pressed('right'))-Number(pressed('left'));
  if(dir)p.face=dir;
- swing+=dt;
- if(queued>0&&swing>.38){
-  queued=swing=0;slice=1-slice;cue('filo',.28,1)
- }
- queued=max(0,queued-dt);
- p.vx+=clamp(225*dir-p.vx,-dt*1610,dt*1610);
- if(before>=0){grace=.11;p.jumps=0}
- else if((grace-=dt)<0&&!p.jumps)p.jumps=1;
- if(buffer>0&&p.jumps<2){
-  p.vy=p.jumps?-475:-510;p.jumps++;buffer=grace=0;cue('papel',.09,1.18)
- }
- buffer=max(0,buffer-dt);
+ weapon(dt,true);
+ stride(p,dir,dt);
  const edge=lake.lights<3?lake.islands[lake.lamps[lake.lights]][1]-6:3630;
- p.x=clamp(p.x+p.vx*dt,-60,edge);p.step+=abs(p.vx)*dt*.056;
+ p.x=clamp(p.x+p.vx*dt,-60,edge);
+ if(p.x===edge&&p.vx>0)p.vx=0;p.step+=abs(p.vx)*dt*.056;
  const last=p.y;p.vy+=1270*dt;p.y+=p.vy*dt;p.floor=-1;
  function land(i,y){
   if(p.vy>=0&&(last<=y+.55||i===before)&&p.y>=y-.55){
+   if(p.vy>300){burst(p.x,y,5);landing=.66;landingX=p.x;landingY=y}
+   if(i<lake.islands.length&&!lake.islands[i][3])lake.bank=i;
    p.y=y;p.floor=i;p.vy=p.jumps=0
   }
  }
@@ -63,14 +58,17 @@ function riverStep(dt){
   if(f>0&&f<bridge(k))land(20+k,a[2]+(b[2]-a[2])*f-17*sin(PI*f))
  }
  if(p.y>553){
-  fall=.54;cue('papel',.12,.58);say(tr('La grulla recuerda el camino.'),1.5);return
+  lake.near=false;$('lightLamp').hidden=true;fall=.54;cue('papel',.12,.58);say(tr('La grulla recuerda el camino.'),1.5);return
  }
  if(lake.lights<3){
   const i=lake.lamps[lake.lights],a=lake.islands[i],d=abs(p.x-a[1]+58);
   const near=d<78&&abs(p.y-a[2])<64;
-  if(near&&!lake.near)say(katanaHint()+tr(' para encender el farol.'),5);
+  if(near&&!lake.near)say(katanaHint()+tr(' para encender el farol.'),Infinity);
+  if(!near&&lake.near)noticeUntil=0;
+  $('lightLamp').hidden=!near;
   lake.near=near;
   if(near&&swing<.28){
+   $('lightLamp').hidden=true;burst(a[1]-58,a[2]-69,18,true);
    lake.litAt.push(elapsed);lake.lights++;lake.near=false;lakeHUD();cue('papel',.3,1.15);
    say([tr('«Ya veo la otra orilla, mamá».'),tr('Hana abre las alas de su grulla.'),tr('Las luces de casa. Solo falta cruzar.')][lake.lights-1],3.3)
   }
@@ -82,35 +80,6 @@ function riverStep(dt){
   say(tr('«Esta vez, mamá, yo te llevo a casa».'),3)
  }
  view+=(p.x-view)*min(1,dt*9)
-}
-function riverSky(){
- const g=surface(W,H,1.5),rnd=rng(718);
- const sky=g.createLinearGradient(0,0,0,530);
- sky.addColorStop(0,'#809798');sky.addColorStop(.57,'#e6e5d8');sky.addColorStop(1,'#faf7ec');
- g.fillStyle=sky;g.fillRect(0,0,W,H);
- const x=W*.68;
- dot(g,x,172,91,'#fff9e31a');dot(g,x,172,75,'#fff9e336');dot(g,x,172,65,'#fffbed');
- for(let i=0;i<58;i++)scratch(g,rnd,rnd()*W*.85,W*(.5+.5*rnd()),95+rnd()*215,rnd()*1.8,'#f6f4e932');
- for(let j=0;j<4;j++){
-  const pts=[[-2,535]];
-  let dy=0;
-  for(let a=-2;a<W+6;a+=3){
-   dy=dy*.918+6*(rnd()-.5);
-   const y=266+j*57+sin(a*.012+j*4)*36+sin(a*.033+j*3)*14+dy;
-   pts.push([a,y]);
-  }
-  const fog=g.createLinearGradient(0,242+j*57,0,365+j*54);
-  fog.addColorStop(0,['#94a5a4','#718689','#526969','#324b4c'][j]);fog.addColorStop(1,'#e7e8de');
-  pts.push([W+4,535]);poly(g,pts,fog)
- }
- const water=g.createLinearGradient(0,528,0,H);
- water.addColorStop(0,'#dce1d7');water.addColorStop(1,'#718986');
- g.fillStyle=water;g.fillRect(0,528,W,H-528);
- for(let i=0;i<360;i++){
-  const u=rnd()*W,y=528+rnd()*142;
-  scratch(g,rnd,u,u+rnd()*80,y,.25+rnd(),i%3?'#ffffef68':'#31464735')
- }
- lake.sky=g.canvas;lake.width=W
 }
 function beacon(x,y,k){
  const on=k<lake.lights,light=on?'#fff4c8':'#e2e8db';
@@ -133,16 +102,11 @@ function beacon(x,y,k){
 function riverScene(dt){
  if(mode==='play'&&!prevFrame)for(let left=dt;left>0&&mode==='play';left-=1/120)riverStep(min(left,1/120));
  if(elapsed>noticeUntil)$('caption').style.opacity=0;
- if(!lake.sky||lake.width!==W)riverSky();
- c.drawImage(lake.sky,0,0,W,H);
- const zoom=min(1.22,W/490),cam=view-W*.32/zoom;
- pagoda(c,W*.72-((cam*.09+W*3)%(W*1.7))*.45,405,.9,'#526864ac');
- for(let i=0;i<6;i++)bird(c,W*.68-105+i*25+sin(.35*t)*25,142+abs(i-3)*10,1-i*.05,.12,sin(i+3*t),ink);
- for(let i=0;i<38;i++){
-  const x=W*.68+sin(i*745)*i*1.8+sin(t*2+i)*5;
-  stroke(c,x,532+i*3.4,x+8+i*.6,532+i*3.4,1.4,'#fff9da99')
- }
- c.save();c.translate(-cam*zoom,520-540*zoom);c.scale(zoom,zoom);
+ const zoom=unit,width=W/zoom,cam=view-width*.32,bottom=portrait?506:540;
+ c.save();
+ forestScene(cam,width,bottom,zoom);
+ // Leave through the same shrine gate where Ren found Hana.
+ if(cam<300){c.save();c.translate(65-goal-117,bankY(0)-540);shrine();c.restore()}
  for(let k=0;k<lake.lights;k++){
   let a=lake.islands[lake.lamps[k]],b=lake.islands[lake.lamps[k]+1];
   for(let j=0;j<24*bridge(k);j++){
@@ -154,16 +118,10 @@ function riverScene(dt){
  }
  lake.islands.forEach(([x,e,,amp],i)=>{
   if(e<cam-165||x>cam+W/zoom+70)return;
-  const y=bankY(i),rnd=rng(235+i);
+  const y=bankY(i),ledge={x,start:x,w:e-x,y,i,amp};
   if(i===9){torii(c,3580,y,1);pagoda(c,3740,y,1.48,ink)}
-  if(!amp){
-   for(let u=x;u<e;u+=48){
-    stroke(c,u,y,u+4,552,6,ink);stroke(c,u,y+8,min(u+49,e),y+37,2.3,ink)
-   }
-   for(let j=0;j<16;j++)grass(c,rnd,x+8+rnd()*43,y,1.15,ink)
-  }
-  stroke(c,x,y+7,e,y+7,9,black);scratch(c,rnd,x,e,y,4,ink);
-  for(let u=x;u<e;u+=13)stroke(c,u,y+2,min(e,u+12),y+1,2,'#4c5b54');
+  if(sumi)deck(ledge,cam,width,bottom,zoom);
+  ground(ledge);
   let k=lake.lamps.indexOf(i);if(k>=0)beacon(e-85,y,k)
  });
  const p=hero,follow=lake.trail[0]||[0,p.x,p.y];
@@ -174,11 +132,11 @@ function riverScene(dt){
   sweep(c)
  }
  if(lake.arrival)for(let i=0;i<5;i++)crane(c,p.x+18+sin(i*4)*lake.arrival*32,p.y-34-lake.arrival*(60+i*12),1.2);
- c.restore();
- const rnd=rng(420);
- for(let j=0;j<16;j++){
-  const x=(rnd()*W*1.5-cam*zoom*1.3%(1.5*W)+1.5*W)%(1.5*W)-W*.25;
-  grass(c,rnd,x,655+rnd()*50,2+rnd()*2,ink)
- }
+ forestEffects(dt,cam,bottom,zoom);
+ c.restore()
 }
+$('lightLamp').textContent=spanish?'Encender farol':'Light lantern';
+$('lightLamp').onclick=()=>{
+ if(mode==='play'&&lake.near){queued=.45;$('lightLamp').blur()}
+};
 $('returnTrip').onclick=returnTrip;
